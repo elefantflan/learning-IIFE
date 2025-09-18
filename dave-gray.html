@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        // credit: Dave Gray
+        (()=>{
+
+        })();
+        (function(){
+
+        })();
+
+        // 1 this function calls itself (allows for recursion (num=0))
+        (function myIIFE(){
+            num++;
+            console.log(num);
+            // here you see the function calling itself (myIIFE(num))
+            return num!== 5 ? myIIFE(num) : console.log('finished!');
+        })(num=0);
+        
+
+        // global
+        const x = 'hey what is up?'
+        const helloWorld = () => 'Hello World!';
+        // private, one time
+        (()=>{
+            const x = 'whattup';
+            const helloWorld = () => "Hello IIFE!";
+            console.log(x);
+            console.log(helloWorld());
+        })();
+
+        console.log(x);
+        console.log(helloWorld());
+
+        // 2 creating private variables and methods from closure
+        const increment=(()=>{
+            let counter=0;
+            console.log(counter);
+            const credits = (num) => console.log(`I have ${num} credit(s).`);
+            // increment() returns this anonymous function every time it is called
+            return ()=>{counter++; credits(counter);}
+        })();
+        increment();
+        increment();
+
+        // 3 module pattern
+        // this IIFE returns an object
+        const Score = (()=>{
+            let count = 0;
+
+            return {
+                current: ()=>{return count},
+                increment: ()=> {count++},
+                reset: ()=>{count=0}
+            }
+        })();
+
+        Score.increment();
+        console.log(Score.current());
+        Score.increment();
+        console.log(Score.current());
+        Score.reset();
+        console.log(Score.current());
+
+        // the Revealing pattern is a variation of the module pattern
+        const Game = (()=>{
+            // private area
+            let count = 0;
+            const current = ()=>{return `Game score is ${count}.`};
+            const increment = ()=>{count++};
+            const reset = ()=>{count=0};
+            // pointer
+            return {
+                current:current,
+                increment:increment,
+                reset:reset
+            }
+        })();
+        Game.increment();
+        console.log(Game.current());
+
+        // injecting a namespace object
+        ((namespace)=>{
+            namespace.count=0;
+            namespace.current=function(){return `App count is ${this.count}.`}
+            namespace.increment=function(){this.count++};
+            namespace.reset=function(){this.count=0};
+        })
+        // window.App means App={}. if window.App doesn't exist, create an empty object;
+        (window.App=window.App||{});
+
+        App.increment();
+        console.log(App.current());
+
+        // can I replace functions() with arrows?
+        ((namespace)=>{
+            namespace.count=0;
+            namespace.current=()=>`App count is ${this.count}`;
+            namespace.increment=()=>this.count++;
+            namespace.reset=()=>this.count=0;
+        })(window.Application=window.Application||{})
+
+        Application.increment();
+        console.log(Application.current);
+    </script>
+</body>
+</html>
